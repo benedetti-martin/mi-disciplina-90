@@ -12,14 +12,22 @@
   OneSignalDeferred.push(async function(OneSignal) {
     await OneSignal.init({
       appId: "de8d2f16-1cd7-43fd-88de-2833b841139f",
-      safari_web_id: "web.onesignal.auto.0654afc0-ce06-4b31-9757-37165e976417",
-      serviceWorkerPath: "/mi-disciplina-90/onesignal/OneSignalSDKWorker.js",
+      serviceWorkerPath: "mi-disciplina-90/onesignal/OneSignalSDKWorker.js",
       serviceWorkerParam: { scope: "/mi-disciplina-90/onesignal/" },
+      autoResubscribe: true,
       notifyButton: { enable: true }
     });
     window.__miDisciplinaOneSignal = OneSignal;
     const status = document.getElementById("notificationStatus");
-    if (status) status.textContent = "OneSignal está conectado. Activá las notificaciones desde este dispositivo.";
+    const updatePushStatus = (event) => {
+      if (!status) return;
+      const subscribed = !!(event && event.current && event.current.optedIn) || !!OneSignal.User.PushSubscription.optedIn;
+      status.textContent = subscribed
+        ? "Suscripción push activa en OneSignal en este dispositivo."
+        : "OneSignal está listo. Tocá Permitir notificaciones para completar la suscripción.";
+    };
+    OneSignal.User.PushSubscription.addEventListener("change", updatePushStatus);
+    updatePushStatus();
   });
 </script>
 <title>Mi Disciplina 90</title>
@@ -95,7 +103,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px 5px}
  <div class="card"><h3>Tu perfil</h3><div class="habitline"><span>Edad</span><strong>43 años</strong></div><div class="habitline"><span>Altura</span><strong>175 cm</strong></div><div class="habitline"><span>Peso inicial</span><strong>105 kg</strong></div><div class="habitline"><span>Nivel declarado</span><strong>Intermedio</strong></div><div class="habitline"><span>Trabajo</span><strong>Oficina, lunes a viernes</strong></div><div class="habitline"><span>Traslado</span><strong>40 minutos</strong></div></div>
  <div class="card"><h3>Semana orientativa</h3><div class="habitline"><span>Lunes</span><span>Fuerza adaptada</span></div><div class="habitline"><span>Martes</span><span>Caminata cómoda</span></div><div class="habitline"><span>Miércoles</span><span>Fuerza adaptada</span></div><div class="habitline"><span>Jueves</span><span>Recuperación</span></div><div class="habitline"><span>Viernes</span><span>Caminata cómoda</span></div><div class="habitline"><span>Fin de semana</span><span>Recreación / descanso</span></div><p class="small">La fuerza de piernas debe adaptarse después de una evaluación profesional de la rodilla izquierda. No hagas sentadillas que provoquen dolor.</p></div>
  <div class="card"><h3>Objetivos principales</h3><div class="habitline"><span>Mejorar resistencia</span><span class="pill">Prioridad</span></div><div class="habitline"><span>Sentirte mejor con tu cuerpo</span><span class="pill">Prioridad</span></div><div class="habitline"><span>Recuperar tiempo sin pantallas</span><span class="pill">Prioridad</span></div><div class="habitline"><span>Reconocer hambre y aburrimiento</span><span class="pill">Práctica</span></div></div>
- <div class="card"><div class="kicker">Personalización</div><h3>Recordatorios</h3><p class="small">Elegí los horarios que querés recordar. Esta primera versión puede mostrar avisos mientras la aplicación está abierta; los avisos push fiables con la app cerrada requieren configurar un servicio externo.</p><div id="reminderSettings"></div><button class="btn" id="enableNotifications" style="width:100%;margin-top:12px">Permitir notificaciones</button><div id="notificationStatus" class="small" style="margin-top:8px" role="status">Notificaciones no configuradas.</div><button class="btn ghost" id="saveReminders" style="width:100%;margin-top:8px">Guardar horarios</button></div>
+ <div class="card"><div class="kicker">Personalización</div><h3>Recordatorios</h3><p class="small">Elegí los horarios que querés recordar. OneSignal permite recibir notificaciones push con la aplicación cerrada cuando el dispositivo está suscripto. Los horarios guardados aquí todavía no programan envíos automáticos en OneSignal.</p><div id="reminderSettings"></div><button class="btn" id="enableNotifications" style="width:100%;margin-top:12px">Permitir notificaciones</button><div id="notificationStatus" class="small" style="margin-top:8px" role="status">Notificaciones no configuradas.</div><button class="btn ghost" id="saveReminders" style="width:100%;margin-top:8px">Guardar horarios</button></div>
  <div class="notice">Esta herramienta es de seguimiento personal, no sustituye una consulta médica, nutricional o de kinesiología. No fija metas de peso ni prescribe dietas.</div>
  <div class="card"><h3>Privacidad y datos</h3><p class="small">Los registros se guardan localmente en el navegador de este dispositivo. No se sincronizan automáticamente con otros teléfonos. Usá “Descargar copia de seguridad” para conservarlos.</p><button class="btn ghost" id="reset" style="width:100%">Borrar todos mis registros</button></div>
 </section>
@@ -141,7 +149,7 @@ localStorage.setItem(REMKEY,JSON.stringify(reminders));
 function renderReminderSettings(){$('reminderSettings').innerHTML=reminders.map(r=>'<div class="reminder"><label style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" data-rem-enabled="'+r.id+'" '+(r.enabled?'checked':'')+'>'+r.label+'</label><input type="time" data-rem-time="'+r.id+'" value="'+r.time+'"></div>').join('');}
 function saveReminderSettings(){reminders=reminders.map(r=>({...r,enabled:$('reminderSettings').querySelector('[data-rem-enabled="'+r.id+'"]').checked,time:$('reminderSettings').querySelector('[data-rem-time="'+r.id+'"]').value}));localStorage.setItem(REMKEY,JSON.stringify(reminders));$('notificationStatus').textContent='Horarios guardados en este dispositivo. Los avisos locales requieren mantener la aplicación abierta.';}
 $('saveReminders').addEventListener('click',saveReminderSettings);
-$('enableNotifications').addEventListener('click',async()=>{const os=window.__miDisciplinaOneSignal;if(!os){$('notificationStatus').textContent='OneSignal todavía está cargando. Esperá unos segundos y volvé a intentarlo.';return;}try{await os.Notifications.requestPermission();const granted=os.Notifications.permissionNative==='granted'||os.Notifications.permission===true;$('notificationStatus').textContent=granted?'Permiso concedido a OneSignal en este dispositivo.':'Permiso no concedido. Revisá los permisos de Mi Disciplina 90 en Ajustes del iPhone.';}catch(e){$('notificationStatus').textContent='No se pudo activar OneSignal. Revisá la configuración y volvé a intentar.';}});
+$('enableNotifications').addEventListener('click',async()=>{const os=window.__miDisciplinaOneSignal;if(!os){$('notificationStatus').textContent='OneSignal todavía está cargando. Esperá unos segundos y volvé a intentarlo.';return;}try{if(!os.Notifications.isPushSupported()){$('notificationStatus').textContent='Abrí Mi Disciplina 90 desde el ícono de la pantalla de inicio del iPhone para activar las notificaciones.';return;}await os.Notifications.requestPermission();if(os.Notifications.permission){await os.User.PushSubscription.optIn();}const subscribed=!!os.User.PushSubscription.optedIn;$('notificationStatus').textContent=subscribed?'Suscripción push activa en OneSignal en este dispositivo.':'Permiso del sistema concedido; OneSignal todavía está registrando la suscripción. Esperá unos segundos y revisá de nuevo.';}catch(e){$('notificationStatus').textContent='No se pudo completar la suscripción de OneSignal. Abrí la app desde su ícono de inicio y volvé a intentar.';}});
 // Recordatorios de mejor esfuerzo mientras la PWA está abierta/activa. No sustituye Push API.
 let lastReminder='';async function fireReminder(r){const key=localDate+'-'+r.id;if(lastReminder===key)return;lastReminder=key;const title='Mi Disciplina 90';const body={morning:'Elegí una prioridad amable para hoy.',break:'Hacé una pausa breve para levantarte y moverte.',home:'Antes de picotear, hacé una pausa y preguntate qué necesitás.',night:'Dejá el teléfono y comenzá tu rutina de descanso.'}[r.id]||r.label;if(navigator.serviceWorker&&navigator.serviceWorker.controller){const reg=await navigator.serviceWorker.ready;reg.showNotification(title,{body,icon:'./icon-192.png',tag:key});}else if(Notification.permission==='granted'){new Notification(title,{body});}}
 function checkReminders(){if(document.visibilityState!=='visible'||Notification.permission!=='granted')return;const now=new Date();const hhmm=now.toTimeString().slice(0,5);reminders.filter(r=>r.enabled&&r.time===hhmm).forEach(fireReminder);}

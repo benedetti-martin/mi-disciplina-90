@@ -1,0 +1,23 @@
+MI DISCIPLINA 90 — primera versión
+
+CONTENIDO
+- index.html: aplicación web responsive.
+- manifest.webmanifest: configuración instalable (PWA).
+- sw.js: caché básica para uso offline después de la primera carga.
+
+CÓMO PROBAR
+1. Abrí index.html en un navegador moderno para probar el registro local.
+2. Los datos se guardan en el almacenamiento local del navegador de ese dispositivo.
+3. Exportá periódicamente CSV o JSON desde la pestaña Progreso.
+
+CÓMO INSTALAR COMO APP
+Para que aparezca "Instalar aplicación" o "Añadir a pantalla de inicio", subí estos tres archivos a un hosting HTTPS (por ejemplo, un hosting estático) y abrí esa URL en el navegador del celular. En Android, usar el menú del navegador > Instalar aplicación / Añadir a pantalla principal. En iPhone, Safari > Compartir > Añadir a pantalla de inicio.
+
+RECORDATORIOS
+La interfaz muestra el ritual de desconexión a las 22:00. Una PWA estática no puede garantizar avisos exactos cuando está cerrada: para eso hace falta implementar notificaciones push o una app nativa con permisos y programación de notificaciones. No se debe confiar en la PWA como alarma de sueño.
+
+PRIVACIDAD
+Los datos se almacenan localmente en el navegador y no se transmiten a un servidor. Borrar datos del navegador puede borrarlos; usá la copia de seguridad.
+
+SALUD
+La app es un registro de hábitos, no un dispositivo médico ni un plan clínico. La molestia recurrente de rodilla requiere evaluación profesional; no fuerces movimientos dolorosos.

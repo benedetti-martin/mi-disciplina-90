@@ -1,0 +1,10 @@
+{
+  "name": "Mi Disciplina 90",
+  "short_name": "Disciplina 90",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f5f6f3",
+  "theme_color": "#17231e",
+  "lang": "es",
+  "description": "Seguimiento personal de hábitos, salud y bienestar."
+}

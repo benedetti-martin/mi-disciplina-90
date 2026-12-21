@@ -1,23 +1,9 @@
-MI DISCIPLINA 90 — primera versión
+MI DISCIPLINA 90 - VERSION 2
 
-CONTENIDO
-- index.html: aplicación web responsive.
-- manifest.webmanifest: configuración instalable (PWA).
-- sw.js: caché básica para uso offline después de la primera carga.
+Incluye panel de entrenador con resumen semanal, tendencias y sugerencias; racha de registros; horarios de recordatorio configurables; solicitud de permiso de notificaciones; e importación de copias JSON.
 
-CÓMO PROBAR
-1. Abrí index.html en un navegador moderno para probar el registro local.
-2. Los datos se guardan en el almacenamiento local del navegador de ese dispositivo.
-3. Exportá periódicamente CSV o JSON desde la pestaña Progreso.
+IMPORTANTE SOBRE NOTIFICACIONES: esta versión puede mostrar recordatorios mientras la aplicación está abierta y visible. No implementa todavía notificaciones push fiables con la app cerrada. Para eso hace falta un servicio externo de envío push y configurar sus claves/endpoint.
 
-CÓMO INSTALAR COMO APP
-Para que aparezca "Instalar aplicación" o "Añadir a pantalla de inicio", subí estos tres archivos a un hosting HTTPS (por ejemplo, un hosting estático) y abrí esa URL en el navegador del celular. En Android, usar el menú del navegador > Instalar aplicación / Añadir a pantalla principal. En iPhone, Safari > Compartir > Añadir a pantalla de inicio.
+DATOS: conserva la clave localStorage mi-disciplina-90-v1 para leer los registros de la versión anterior. Exportá y guardá una copia JSON antes de actualizar. La importación combina los registros del archivo con los locales.
 
-RECORDATORIOS
-La interfaz muestra el ritual de desconexión a las 22:00. Una PWA estática no puede garantizar avisos exactos cuando está cerrada: para eso hace falta implementar notificaciones push o una app nativa con permisos y programación de notificaciones. No se debe confiar en la PWA como alarma de sueño.
-
-PRIVACIDAD
-Los datos se almacenan localmente en el navegador y no se transmiten a un servidor. Borrar datos del navegador puede borrarlos; usá la copia de seguridad.
-
-SALUD
-La app es un registro de hábitos, no un dispositivo médico ni un plan clínico. La molestia recurrente de rodilla requiere evaluación profesional; no fuerces movimientos dolorosos.
+PUBLICACIÓN: reemplazá index.html, manifest.webmanifest, sw.js y LEEME.txt en la raíz del repositorio GitHub Pages. Luego cerrá completamente la PWA y volvé a abrirla.

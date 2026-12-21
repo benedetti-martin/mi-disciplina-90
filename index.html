@@ -6,6 +6,22 @@
 <meta name="theme-color" content="#17231e">
 <meta name="description" content="Mi Disciplina 90: seguimiento personal de hábitos, salud y bienestar.">
 <link rel="manifest" href="manifest.webmanifest">
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal) {
+    await OneSignal.init({
+      appId: "de8d2f16-1cd7-43fd-88de-2833b841139f",
+      safari_web_id: "web.onesignal.auto.0654afc0-ce06-4b31-9757-37165e976417",
+      serviceWorkerPath: "/mi-disciplina-90/onesignal/OneSignalSDKWorker.js",
+      serviceWorkerParam: { scope: "/mi-disciplina-90/onesignal/" },
+      notifyButton: { enable: true }
+    });
+    window.__miDisciplinaOneSignal = OneSignal;
+    const status = document.getElementById("notificationStatus");
+    if (status) status.textContent = "OneSignal está conectado. Activá las notificaciones desde este dispositivo.";
+  });
+</script>
 <title>Mi Disciplina 90</title>
 <style>
 :root{--bg:#f5f6f3;--card:#fff;--ink:#18231e;--muted:#69756e;--line:#e4e9e4;--green:#28634b;--soft:#e9f1eb;--gold:#a87936;--shadow:0 8px 28px rgba(24,35,30,.06)}
@@ -119,11 +135,13 @@ function insight(){const ds=getRecentDates(7).filter(d=>data[d]);if(!ds.length)r
 function renderCoach(){const x=insight();$('coachSummary').textContent=x.summary;$('coachTips').innerHTML=x.tips.map(t=>'<div class="tip">'+t+'</div>').join('');$('weeklySummary').textContent=x.summary;$('weeklyMetrics').innerHTML=[['Sueño promedio',x.sleep==null?'—':x.sleep.toFixed(1)+' h'],['Pantalla recreativa',x.screen==null?'—':x.screen.toFixed(1)+' h'],['Energía promedio',x.energy==null?'—':x.energy.toFixed(1)+'/10'],['Hábitos cumplidos',x.done==null?'—':x.done+'/'+x.max]].map(([a,b])=>'<div class="habitline"><span>'+a+'</span><strong>'+b+'</strong></div>').join('');}
 // Racha: días consecutivos con al menos un registro, desde hoy hacia atrás.
 function streakCount(){let n=0,d=new Date(localDate+'T12:00:00');while(true){const k=d.toISOString().slice(0,10);if(!data[k])break;n++;d.setDate(d.getDate()-1);}return n;}
-const REMKEY='mi-disciplina-90-reminders-v1';const defaultReminders=[{id:'morning',label:'Comenzar el día',time:'07:30',enabled:true},{id:'break',label:'Pausa activa',time:'11:00',enabled:true},{id:'home',label:'Llegada a casa',time:'18:30',enabled:true},{id:'night',label:'Desconexión digital',time:'22:00',enabled:true}];let reminders=JSON.parse(localStorage.getItem(REMKEY)||'null')||defaultReminders;
+const REMKEY='mi-disciplina-90-reminders-v1';const defaultReminders=[{id:'morning',label:'Comenzar el día',time:'07:30',enabled:true},{id:'break',label:'Pausa activa',time:'11:00',enabled:true},{id:'home',label:'Llegada a casa',time:'19:30',enabled:true},{id:'night',label:'Desconexión digital',time:'22:00',enabled:true}];let reminders=JSON.parse(localStorage.getItem(REMKEY)||'null')||defaultReminders;
+reminders=reminders.map(r=>r.id==='home'&&r.time==='18:30'?{...r,time:'19:30'}:r);
+localStorage.setItem(REMKEY,JSON.stringify(reminders));
 function renderReminderSettings(){$('reminderSettings').innerHTML=reminders.map(r=>'<div class="reminder"><label style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" data-rem-enabled="'+r.id+'" '+(r.enabled?'checked':'')+'>'+r.label+'</label><input type="time" data-rem-time="'+r.id+'" value="'+r.time+'"></div>').join('');}
 function saveReminderSettings(){reminders=reminders.map(r=>({...r,enabled:$('reminderSettings').querySelector('[data-rem-enabled="'+r.id+'"]').checked,time:$('reminderSettings').querySelector('[data-rem-time="'+r.id+'"]').value}));localStorage.setItem(REMKEY,JSON.stringify(reminders));$('notificationStatus').textContent='Horarios guardados en este dispositivo. Los avisos locales requieren mantener la aplicación abierta.';}
 $('saveReminders').addEventListener('click',saveReminderSettings);
-$('enableNotifications').addEventListener('click',async()=>{if(!('Notification' in window)){$('notificationStatus').textContent='Este navegador no ofrece notificaciones web.';return;}try{const result=await Notification.requestPermission();$('notificationStatus').textContent=result==='granted'?'Permiso concedido. Los avisos se mostrarán cuando la aplicación esté abierta.':'Permiso no concedido. Podés cambiarlo desde Ajustes del iPhone.';}catch(e){$('notificationStatus').textContent='No se pudo solicitar el permiso en este navegador.';}});
+$('enableNotifications').addEventListener('click',async()=>{const os=window.__miDisciplinaOneSignal;if(!os){$('notificationStatus').textContent='OneSignal todavía está cargando. Esperá unos segundos y volvé a intentarlo.';return;}try{await os.Notifications.requestPermission();const granted=os.Notifications.permissionNative==='granted'||os.Notifications.permission===true;$('notificationStatus').textContent=granted?'Permiso concedido a OneSignal en este dispositivo.':'Permiso no concedido. Revisá los permisos de Mi Disciplina 90 en Ajustes del iPhone.';}catch(e){$('notificationStatus').textContent='No se pudo activar OneSignal. Revisá la configuración y volvé a intentar.';}});
 // Recordatorios de mejor esfuerzo mientras la PWA está abierta/activa. No sustituye Push API.
 let lastReminder='';async function fireReminder(r){const key=localDate+'-'+r.id;if(lastReminder===key)return;lastReminder=key;const title='Mi Disciplina 90';const body={morning:'Elegí una prioridad amable para hoy.',break:'Hacé una pausa breve para levantarte y moverte.',home:'Antes de picotear, hacé una pausa y preguntate qué necesitás.',night:'Dejá el teléfono y comenzá tu rutina de descanso.'}[r.id]||r.label;if(navigator.serviceWorker&&navigator.serviceWorker.controller){const reg=await navigator.serviceWorker.ready;reg.showNotification(title,{body,icon:'./icon-192.png',tag:key});}else if(Notification.permission==='granted'){new Notification(title,{body});}}
 function checkReminders(){if(document.visibilityState!=='visible'||Notification.permission!=='granted')return;const now=new Date();const hhmm=now.toTimeString().slice(0,5);reminders.filter(r=>r.enabled&&r.time===hhmm).forEach(fireReminder);}

@@ -105,6 +105,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <div class="card"><div class="kicker">Registros guardados</div><div class="metric" id="records">0</div></div>
   <div class="card"><div class="kicker">Hábitos completados</div><div class="metric" id="totalHabits">0</div></div>
  </div>
+ <div class="card" id="screenImportCard">
+  <div class="kicker">Importación desde iPhone</div><h3>Uso de pantalla diario</h3>
+  <p class="small">Seleccioná los archivos .txt que crea tu atajo “Exportar pantalla diaria”. Podés elegir varios días a la vez. La app guardará cada total en la fecha correspondiente.</p>
+  <label for="screenFiles">Archivos de resumen (.txt)</label><input id="screenFiles" type="file" accept=".txt,text/plain" multiple>
+  <button class="btn" id="importScreenFiles" style="width:100%;margin-top:10px">Importar registros seleccionados</button>
+  <div class="small" id="screenImportStatus" role="status" style="margin-top:9px">Todavía no se importaron archivos desde aquí.</div>
+  <div id="screenImportHistory" class="small" style="margin-top:8px"></div>
+ </div>
  <div class="card" id="analyticsOverview">
   <div class="kicker">Panel de mediciones</div><h3>Tu semana en perspectiva</h3>
   <div class="grid">
@@ -117,7 +125,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  <div class="card"><h3>Pantalla recreativa · últimos 14 días</h3><div id="screenChart" class="small">Todavía no hay datos.</div></div>
  <div class="card"><h3>Sueño · últimos 14 días</h3><div id="sleepChart" class="small">Todavía no hay datos.</div></div>
  <div class="card"><h3>Constancia de hábitos · últimos 14 días</h3><div id="habitChart" class="small">Todavía no hay datos.</div></div>
- <div class="card"><h3>Sueño</h3><div id="sleepChart" class="small">Todavía no hay datos.</div></div>
  <div class="card"><h3>Últimos registros</h3><div id="history" class="small">Todavía no guardaste registros.</div></div>
  <div class="card"><div class="kicker">Entrenador inteligente</div><h3>Resumen de los últimos 7 días</h3><div id="weeklySummary" class="small">Todavía no hay suficientes registros.</div><div id="weeklyMetrics" style="margin-top:10px"></div></div>
  <button class="btn ghost" id="export" style="width:100%">Exportar mis datos (CSV)</button>
@@ -175,6 +182,24 @@ function renderProgress(){
  const habitDays=all.filter(d=>data[d]);$('habitChart').innerHTML=habitDays.length?habitDays.map(d=>{const n=Object.values(data[d].habits||{}).filter(Boolean).length;return '<div class="barrow"><span>'+new Date(d+'T12:00:00').toLocaleDateString('es-ES',{weekday:'short',day:'2-digit'})+'</span><div class="bartrack"><span style="width:'+(n/6*100)+'%"></span></div><b>'+n+'/6</b></div>';}).join(''):'Todavía no hay datos.';
  $('history').innerHTML=present.slice().reverse().map(d=>'<div class="habitline"><span>'+d+'</span><strong>'+(data[d].energy??'—')+'/10 energía</strong></div>').join('')||'Todavía no guardaste registros.';
 }
+function parseScreenFile(name,text){
+ const clean=text.replace(/\r/g,' ');
+ const fileDate=(name.match(/(20\d{2})[-_](\d{2})[-_](\d{2})/)||[]);
+ let date=fileDate.length?fileDate[1]+'-'+fileDate[2]+'-'+fileDate[3]:'';
+ if(!date){const m=clean.match(/Fecha:\s*(\d{1,2})\s+([a-záéíóúñ]+)\s+(20\d{2})/i);if(m){const months={ene:'01',enero:'01',feb:'02',febrero:'02',mar:'03',marzo:'03',abr:'04',abril:'04',may:'05',mayo:'05',jun:'06',junio:'06',jul:'07',julio:'07',ago:'08',agosto:'08',sept:'09',sep:'09',septiembre:'09',oct:'10',octubre:'10',nov:'11',noviembre:'11',dic:'12',diciembre:'12'};const mon=months[m[2].toLowerCase()];if(mon)date=m[3]+'-'+mon+'-'+m[1].padStart(2,'0');}}
+ if(!date)return {error:'No pude identificar la fecha. Usá el nombre Resumen-AAAA-MM-DD.txt.'};
+ const total=clean.match(/Total:\s*(\d+)\s*horas?\s*y\s*(\d+)\s*minutos?/i);
+ if(!total)return {error:'No encontré el total con el formato “Total: X horas y Y minutos”.'};
+ const hours=Number(total[1]),minutes=Number(total[2]);if(minutes>59||hours>24)return {error:'El total de horas/minutos no parece válido.'};
+ return {date,hours,minutes,totalMinutes:hours*60+minutes};
+}
+$('importScreenFiles').addEventListener('click',async()=>{
+ const files=Array.from($('screenFiles').files||[]);if(!files.length){$('screenImportStatus').textContent='Primero seleccioná uno o varios archivos .txt.';return;}
+ let imported=0,failed=[];for(const file of files){try{const parsed=parseScreenFile(file.name,await file.text());if(parsed.error){failed.push(file.name+': '+parsed.error);continue;}const old=data[parsed.date]||{};data[parsed.date]={...old,screen:Number((parsed.totalMinutes/60).toFixed(4)),screenMinutes:parsed.totalMinutes,screenSource:'Atajo iPhone'};imported++;}catch(e){failed.push(file.name+': no se pudo leer.');}}
+ if(imported){localStorage.setItem(KEY,JSON.stringify(data));render();if($('progreso').classList.contains('active'))renderProgress();}
+ $('screenImportStatus').textContent='Importados: '+imported+' de '+files.length+' archivo(s). Los datos se guardaron en este dispositivo.'+(failed.length?' No se importaron '+failed.length+'.':'');
+ $('screenImportHistory').innerHTML=failed.length?failed.map(x=>'• '+x).join('<br>'):'Los registros importados ya aparecen en los gráficos y en la exportación CSV.';
+});
 $('export').onclick=()=>{let rows=[['fecha','peso_kg','cintura_cm','sueño_horas','pantalla_horas','energia','actividad','rodilla','ansiedad_comida','notas',...habits.map(h=>h[0])]];Object.keys(data).sort().forEach(d=>{let x=data[d];rows.push([d,x.weight??'',x.waist??'',x.sleep??'',x.screen??'',x.energy??'',x.training??'',x.knee??'',x.craving??'',(x.notes??'').replaceAll('"','""'),...habits.map(h=>x.habits?.[h[0]]?'1':'0')]);});let csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n');download('mi-disciplina-90.csv',csv,'text/csv');};
 $('backup').onclick=()=>download('mi-disciplina-90-backup.json',JSON.stringify(data,null,2),'application/json');
 function download(name,content,type){let a=document.createElement('a');let url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}

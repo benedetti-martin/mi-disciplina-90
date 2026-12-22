@@ -65,7 +65,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <header><div class="top"><div class="brand">MI DISCIPLINA 90</div><div class="day" id="today"></div></div><h1>Un día a la vez.</h1><div class="sub">Hábitos sostenibles. Progreso real.</div></header>
 <main class="wrap">
 <nav class="tabs" aria-label="Secciones">
-<button class="active" data-tab="inicio">Inicio</button><button data-tab="registro">Registro diario</button><button data-tab="progreso">Progreso</button><button data-tab="plan">Mi plan</button>
+<button class="active" data-tab="inicio">Inicio</button><button data-tab="registro">Registro diario</button><button data-tab="progreso">Progreso</button><button data-tab="analisis">Gráficos y pantalla</button><button data-tab="plan">Mi plan</button>
 </nav>
 
 <section class="section active" id="inicio">
@@ -105,6 +105,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <div class="card"><div class="kicker">Registros guardados</div><div class="metric" id="records">0</div></div>
   <div class="card"><div class="kicker">Hábitos completados</div><div class="metric" id="totalHabits">0</div></div>
  </div>
+ <div class="card"><h3>Últimos registros</h3><div id="history" class="small">Todavía no guardaste registros.</div></div>
+ <div class="card"><div class="kicker">Entrenador inteligente</div><h3>Resumen de los últimos 7 días</h3><div id="weeklySummary" class="small">Todavía no hay suficientes registros.</div><div id="weeklyMetrics" style="margin-top:10px"></div></div>
+ <button class="btn ghost" id="export" style="width:100%">Exportar mis datos (CSV)</button>
+ <button class="btn ghost" id="backup" style="width:100%;margin-top:8px">Descargar copia de seguridad</button>
+ <label for="restoreFile" style="margin-top:14px">Restaurar una copia de seguridad</label><input id="restoreFile" type="file" accept="application/json,.json"><button class="btn secondary" id="restore" style="width:100%;margin-top:8px">Importar copia JSON</button><div class="small" id="restoreMsg" role="status"></div>
+</section>
+
+
+<section class="section" id="analisis">
+ <div class="kicker">Mediciones y tendencias</div><h2>Gráficos y uso de pantalla</h2>
  <div class="card" id="screenImportCard">
   <div class="kicker">Importación desde iPhone</div><h3>Uso de pantalla diario</h3>
   <p class="small">Seleccioná los archivos .txt que crea tu atajo “Exportar pantalla diaria”. Podés elegir varios días a la vez. La app guardará cada total en la fecha correspondiente.</p>
@@ -125,11 +135,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  <div class="card"><h3>Pantalla recreativa · últimos 14 días</h3><div id="screenChart" class="small">Todavía no hay datos.</div></div>
  <div class="card"><h3>Sueño · últimos 14 días</h3><div id="sleepChart" class="small">Todavía no hay datos.</div></div>
  <div class="card"><h3>Constancia de hábitos · últimos 14 días</h3><div id="habitChart" class="small">Todavía no hay datos.</div></div>
- <div class="card"><h3>Últimos registros</h3><div id="history" class="small">Todavía no guardaste registros.</div></div>
- <div class="card"><div class="kicker">Entrenador inteligente</div><h3>Resumen de los últimos 7 días</h3><div id="weeklySummary" class="small">Todavía no hay suficientes registros.</div><div id="weeklyMetrics" style="margin-top:10px"></div></div>
- <button class="btn ghost" id="export" style="width:100%">Exportar mis datos (CSV)</button>
- <button class="btn ghost" id="backup" style="width:100%;margin-top:8px">Descargar copia de seguridad</button>
- <label for="restoreFile" style="margin-top:14px">Restaurar una copia de seguridad</label><input id="restoreFile" type="file" accept="application/json,.json"><button class="btn secondary" id="restore" style="width:100%;margin-top:8px">Importar copia JSON</button><div class="small" id="restoreMsg" role="status"></div>
+
 </section>
 
 <section class="section" id="plan">
@@ -155,13 +161,15 @@ const habits=[
 ];
 const $=id=>document.getElementById(id);
 let data=JSON.parse(localStorage.getItem(KEY)||'{}');
+// Retirar únicamente la importación de prueba de pantalla (22/12/2026, 72 min), preservando el resto del registro.
+const screenTest=data['2026-12-22'];if(screenTest&&screenTest.screenSource==='Atajo iPhone'&&Number(screenTest.screenMinutes)===72){delete screenTest.screen;delete screenTest.screenMinutes;delete screenTest.screenSource;localStorage.setItem(KEY,JSON.stringify(data));}
 // Fecha y hora según la zona horaria configurada en el dispositivo (viajes incluidos).
 function getLocalDate(){const now=new Date();const y=now.getFullYear();const m=String(now.getMonth()+1).padStart(2,'0');const d=String(now.getDate()).padStart(2,'0');return y+'-'+m+'-'+d;}
 let localDate=getLocalDate();
 function refreshToday(){const previous=localDate;localDate=getLocalDate();const now=new Date();$('today').textContent=now.toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'});if(!$('date').value||$('date').value===previous){$('date').value=localDate;if($('registro').classList.contains('active'))loadForm();}}
 refreshToday();
 function saveAll(){localStorage.setItem(KEY,JSON.stringify(data));render();}
-function showTab(id){refreshToday();document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===id));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='registro')loadForm();if(id==='progreso')renderProgress();window.scrollTo({top:0,behavior:'smooth'});}
+function showTab(id){refreshToday();document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===id));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='registro')loadForm();if(id==='progreso')renderProgress();if(id==='analisis')renderProgress();window.scrollTo({top:0,behavior:'smooth'});}
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 function makeChecks(container,vals={},change){$(container).innerHTML='';habits.forEach(([key,label])=>{let div=document.createElement('label');div.className='check';let cb=document.createElement('input');cb.type='checkbox';cb.checked=!!vals[key];cb.addEventListener('change',()=>change(key,cb.checked));let span=document.createElement('span');span.textContent=label;div.append(cb,span);$(container).append(div);});}
 function loadForm(){let d=data[$('date').value]||{};makeChecks('habitForm',d.habits||{},(k,v)=>{let date=$('date').value;data[date]??={};data[date].habits??={};data[date].habits[k]=v;localStorage.setItem(KEY,JSON.stringify(data));});['weight','waist','sleep','screen','training','knee','craving','notes'].forEach(k=>$(k).value=d[k]??'');$('energy').value=d.energy??6;$('energyVal').textContent=($('energy').value)+'/10';}

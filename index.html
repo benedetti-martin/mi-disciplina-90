@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#17231e">
+<meta name="theme-color" content="#183746">
 <meta name="description" content="Mi Disciplina 90: seguimiento personal de hábitos, salud y bienestar.">
 <link rel="manifest" href="manifest.webmanifest">
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
@@ -43,6 +43,23 @@ h1{font-size:27px;line-height:1.15;margin:13px 0 5px;letter-spacing:-.04em}.sub{
 label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);font:inherit}input[type=checkbox]{width:18px;height:18px;accent-color:var(--green)}input[type=range]{padding:0;accent-color:var(--green)}.check{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid #f0f2ef;font-size:14px}.check:last-child{border:0}.check input{margin-top:2px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.notice{background:#f7f3e9;border:1px solid #eee4cd;border-radius:13px;padding:12px;color:#66522e;font-size:13px}.good{background:var(--soft);border-radius:13px;padding:12px;color:var(--green);font-size:13px}.hidden{display:none!important}.section{display:none}.section.active{display:block}.habitline{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.habitline:last-child{border:0}.pill{font-size:11px;background:var(--soft);color:var(--green);padding:4px 8px;border-radius:30px;font-weight:700}.reminder{display:grid;grid-template-columns:1fr 105px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.reminder:last-child{border:0}.reminder input{padding:8px}.tip{padding:10px 12px;background:var(--soft);border-radius:12px;margin-top:7px;color:var(--green);font-size:13px}.barrow{display:grid;grid-template-columns:64px 1fr 30px;gap:8px;align-items:center;margin:10px 0;font-size:12px;color:var(--muted)}.bartrack{height:9px;background:#edf0ed;border-radius:20px;overflow:hidden}.bartrack span{display:block;height:100%;background:var(--green);border-radius:20px}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:20px 5px}
 @media(min-width:620px){.wrap{padding-top:22px}.grid.four{grid-template-columns:repeat(4,1fr)}}
+
+/* Nueva paleta: azul petróleo, turquesa y coral sobre un fondo claro */
+:root{--bg:#f2f5f7;--card:#ffffff;--ink:#1b2b36;--muted:#657681;--line:#e0e8ec;--green:#237b78;--soft:#e4f2f0;--gold:#d8795b;--shadow:0 9px 30px rgba(24,48,59,.075)}
+header{background:linear-gradient(135deg,#183746 0%,#24566a 100%)}
+.brand{color:#b9d8d5}.day{color:#d8e8ec}.sub{color:#d0e1e5}
+.tabs button.active,.btn{background:var(--green);border-color:var(--green)}
+.btn.secondary{background:#e4f2f0;color:#1d6c69}
+.btn.ghost{background:#fff;color:#526873;border-color:#d8e3e8}
+.progress,.bartrack{background:#e8eef1}
+.bar,.bartrack span{background:linear-gradient(90deg,#36a39a,#77c7b2)}
+input[type=checkbox],input[type=range]{accent-color:var(--green)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline-color:#72c9bd}
+.pill{background:#e5f2f0;color:#226e6b}
+.notice{background:#fff3ed;border-color:#f3d9cd;color:#87523f}
+.good,.tip{background:#e6f3ef;color:#236d63}
+.card{border-color:#e3eaee}
+
 </style>
 </head>
 <body>

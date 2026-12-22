@@ -5,7 +5,7 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f6f3",
-  "theme_color": "#17231e",
+  "background_color": "#f4f2f8",
+  "theme_color": "#292747",
   "description": "Seguimiento personal de hábitos, salud y bienestar."
 }

@@ -121,11 +121,13 @@ const habits=[
 ];
 const $=id=>document.getElementById(id);
 let data=JSON.parse(localStorage.getItem(KEY)||'{}');
-const today=new Date(); const localDate=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
-$('today').textContent=today.toLocaleDateString('es-AR',{weekday:'short',day:'numeric',month:'short'});
-$('date').value=localDate;
+// Fecha actual de Argentina: evita desfases de UTC y actualiza al cambiar el día.
+function getLocalDate(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Argentina/Buenos_Aires',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const p=Object.fromEntries(parts.map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day;}
+let localDate=getLocalDate();
+function refreshToday(){const previous=localDate;localDate=getLocalDate();const now=new Date();$('today').textContent=now.toLocaleDateString('es-AR',{timeZone:'America/Argentina/Buenos_Aires',weekday:'short',day:'numeric',month:'short'});if(!$('date').value||$('date').value===previous){$('date').value=localDate;if($('registro').classList.contains('active'))loadForm();}}
+refreshToday();
 function saveAll(){localStorage.setItem(KEY,JSON.stringify(data));render();}
-function showTab(id){document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===id));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='registro')loadForm();if(id==='progreso')renderProgress();window.scrollTo({top:0,behavior:'smooth'});}
+function showTab(id){refreshToday();document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===id));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='registro')loadForm();if(id==='progreso')renderProgress();window.scrollTo({top:0,behavior:'smooth'});}
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 function makeChecks(container,vals={},change){$(container).innerHTML='';habits.forEach(([key,label])=>{let div=document.createElement('label');div.className='check';let cb=document.createElement('input');cb.type='checkbox';cb.checked=!!vals[key];cb.addEventListener('change',()=>change(key,cb.checked));let span=document.createElement('span');span.textContent=label;div.append(cb,span);$(container).append(div);});}
 function loadForm(){let d=data[$('date').value]||{};makeChecks('habitForm',d.habits||{},(k,v)=>{let date=$('date').value;data[date]??={};data[date].habits??={};data[date].habits[k]=v;localStorage.setItem(KEY,JSON.stringify(data));});['weight','waist','sleep','screen','training','knee','craving','notes'].forEach(k=>$(k).value=d[k]??'');$('energy').value=d.energy??6;$('energyVal').textContent=($('energy').value)+'/10';}
@@ -157,7 +159,7 @@ $('restore').addEventListener('click',()=>{const f=$('restoreFile').files[0];if(
 const originalRender=render;render=function(){originalRender();$('streak').textContent=streakCount()+' días de racha';renderCoach();};
 renderReminderSettings();render();loadForm();
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
-setInterval(checkReminders,15000);document.addEventListener('visibilitychange',checkReminders);
+setInterval(checkReminders,15000);setInterval(refreshToday,60000);document.addEventListener('visibilitychange',()=>{refreshToday();checkReminders();});
 
 </script>
 </body></html>

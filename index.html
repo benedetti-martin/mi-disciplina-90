@@ -121,10 +121,10 @@ const habits=[
 ];
 const $=id=>document.getElementById(id);
 let data=JSON.parse(localStorage.getItem(KEY)||'{}');
-// Fecha actual de Argentina: evita desfases de UTC y actualiza al cambiar el día.
-function getLocalDate(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Argentina/Buenos_Aires',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const p=Object.fromEntries(parts.map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day;}
+// Fecha y hora según la zona horaria configurada en el dispositivo (viajes incluidos).
+function getLocalDate(){const now=new Date();const y=now.getFullYear();const m=String(now.getMonth()+1).padStart(2,'0');const d=String(now.getDate()).padStart(2,'0');return y+'-'+m+'-'+d;}
 let localDate=getLocalDate();
-function refreshToday(){const previous=localDate;localDate=getLocalDate();const now=new Date();$('today').textContent=now.toLocaleDateString('es-AR',{timeZone:'America/Argentina/Buenos_Aires',weekday:'short',day:'numeric',month:'short'});if(!$('date').value||$('date').value===previous){$('date').value=localDate;if($('registro').classList.contains('active'))loadForm();}}
+function refreshToday(){const previous=localDate;localDate=getLocalDate();const now=new Date();$('today').textContent=now.toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'});if(!$('date').value||$('date').value===previous){$('date').value=localDate;if($('registro').classList.contains('active'))loadForm();}}
 refreshToday();
 function saveAll(){localStorage.setItem(KEY,JSON.stringify(data));render();}
 function showTab(id){refreshToday();document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===id));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='registro')loadForm();if(id==='progreso')renderProgress();window.scrollTo({top:0,behavior:'smooth'});}
